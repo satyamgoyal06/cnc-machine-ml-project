@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNC Energy Optimization | ML Machining Projects</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Additional styles for the back link */
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+
+        .back-link:hover {
+            color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .back-arrow {
+            font-size: 1.2rem;
+        }
+
+        .project-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .project-title .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .project-title span {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <a href="../../index.html" class="back-link">
+                    <span class="back-arrow">←</span>
+                    <span>All Projects</span>
+                </a>
+            </div>
+            <div class="project-title">
+                <div class="logo-icon">⚡</div>
+                <span>CNC Energy</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-section="overview">
+                    <span class="nav-icon">📊</span>
+                    <span>Overview</span>
+                </li>
+                <li class="nav-item" data-section="schedule">
+                    <span class="nav-icon">📅</span>
+                    <span>Schedule</span>
+                </li>
+                <li class="nav-item" data-section="analytics">
+                    <span class="nav-icon">📈</span>
+                    <span>Analytics</span>
+                </li>
+                <li class="nav-item" data-section="model">
+                    <span class="nav-icon">🤖</span>
+                    <span>ML Model</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    Model Active
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>Energy Optimization Dashboard</h1>
+                    <p class="subtitle">CNC Machine Production Analytics</p>
+                </div>
+                <div class="header-right">
+                    <div class="date-display">
+                        <span id="current-date"></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <section id="overview" class="section active">
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon energy">⚡</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">0.88</span>
+                            <span class="kpi-label">Total Energy (kWh)</span>
+                        </div>
+                        <div class="kpi-trend neutral">
+                            <span class="kpi-badge">Real Data</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon cost">💰</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">$0.09</span>
+                            <span class="kpi-label">Optimized Cost</span>
+                        </div>
+                        <div class="kpi-trend positive">
+                            <span>↓ 25.8%</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon savings">🎯</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">$0.03</span>
+                            <span class="kpi-label">Cost Savings</span>
+                        </div>
+                        <div class="kpi-badge">Optimized</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon accuracy">🤖</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">90.27%</span>
+                            <span class="kpi-label">Model Accuracy (R²)</span>
+                        </div>
+                        <div class="kpi-badge success">Kaggle Data</div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Energy Consumption by Operation</h3>
+                        <canvas id="operationChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Cost Comparison: FIFO vs Optimized</h3>
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Savings Highlight -->
+                <div class="savings-highlight">
+                    <div class="savings-content">
+                        <div class="savings-icon">🏆</div>
+                        <div class="savings-text">
+                            <h3>Real Kaggle Data Optimization</h3>
+                            <p>Using <strong>U. Michigan CNC Mill Tool Wear Dataset</strong> (156 operations from 18
+                                experiments), our ML model achieves <strong>90.27% R²</strong> accuracy. Off-peak
+                                scheduling saves <strong>25.8%</strong> in energy costs.</p>
+                        </div>
+                    </div>
+                    <div class="savings-stats">
+                        <div class="stat">
+                            <span class="stat-value">$0.12</span>
+                            <span class="stat-label">FIFO Cost</span>
+                        </div>
+                        <div class="stat-arrow">→</div>
+                        <div class="stat highlight">
+                            <span class="stat-value">$0.09</span>
+                            <span class="stat-label">Optimized Cost</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Schedule Section -->
+            <section id="schedule" class="section">
+                <div class="section-header">
+                    <h2>Production Schedule</h2>
+                    <p>Optimized job scheduling across CNC machines</p>
+                </div>
+
+                <!-- Gantt Chart -->
+                <div class="gantt-container">
+                    <div class="gantt-header">
+                        <h3>📅 Gantt Chart - Job Timeline</h3>
+                    </div>
+                    <div class="gantt-chart">
+                        <div class="gantt-row">
+                            <div class="machine-label">CNC_001</div>
+                            <div class="gantt-bars">
+                                <div class="gantt-bar job1" style="left: 0%; width: 40%;" data-job="J001">
+                                    <span>J001 - Aluminum Housing</span>
+                                </div>
+                                <div class="gantt-bar job2" style="left: 42%; width: 48%;" data-job="J002">
+                                    <span>J002 - Steel Bracket</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="gantt-row">
+                            <div class="machine-label">CNC_002</div>
+                            <div class="gantt-bars">
+                                <div class="gantt-bar job4" style="left: 0%; width: 48%;" data-job="J004">
+                                    <span>J004 - SS Shaft</span>
+                                </div>
+                                <div class="gantt-bar job3" style="left: 50%; width: 22%;" data-job="J003">
+                                    <span>J003 - Ti Component</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="gantt-row">
+                            <div class="machine-label">CNC_003</div>
+                            <div class="gantt-bars">
+                                <div class="gantt-bar job5" style="left: 0%; width: 87%;" data-job="J005">
+                                    <span>J005 - Aluminum Plate</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="gantt-timeline">
+                            <span>0h</span>
+                            <span>10h</span>
+                            <span>20h</span>
+                            <span>30h</span>
+                            <span>40h</span>
+                            <span>50h</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jobs Table -->
+                <div class="table-container">
+                    <h3>📋 Job Details</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Job ID</th>
+                                <th>Part Name</th>
+                                <th>Machine</th>
+                                <th>Material</th>
+                                <th>Qty</th>
+                                <th>Duration</th>
+                                <th>Energy (kWh)</th>
+                                <th>Cost ($)</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="job-id">J001</span></td>
+                                <td>Aluminum Housing</td>
+                                <td>CNC_001</td>
+                                <td><span class="material aluminum">Aluminum</span></td>
+                                <td>50</td>
+                                <td>20.8h</td>
+                                <td>263.52</td>
+                                <td>$26.35</td>
+                                <td><span class="priority high">High</span></td>
+                                <td><span class="status warning">Deadline Risk</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="job-id">J002</span></td>
+                                <td>Steel Bracket</td>
+                                <td>CNC_001</td>
+                                <td><span class="material steel">Steel</span></td>
+                                <td>100</td>
+                                <td>25.0h</td>
+                                <td>130.80</td>
+                                <td>$13.08</td>
+                                <td><span class="priority medium">Medium</span></td>
+                                <td><span class="status warning">Deadline Risk</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="job-id">J003</span></td>
+                                <td>Titanium Component</td>
+                                <td>CNC_002</td>
+                                <td><span class="material titanium">Titanium</span></td>
+                                <td>20</td>
+                                <td>11.7h</td>
+                                <td>55.73</td>
+                                <td>$5.57</td>
+                                <td><span class="priority low">Low</span></td>
+                                <td><span class="status success">On Track</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="job-id">J004</span></td>
+                                <td>Stainless Steel Shaft</td>
+                                <td>CNC_002</td>
+                                <td><span class="material stainless">Stainless</span></td>
+                                <td>75</td>
+                                <td>25.0h</td>
+                                <td>237.70</td>
+                                <td>$23.77</td>
+                                <td><span class="priority high">High</span></td>
+                                <td><span class="status success">On Track</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="job-id">J005</span></td>
+                                <td>Aluminum Plate</td>
+                                <td>CNC_003</td>
+                                <td><span class="material aluminum">Aluminum</span></td>
+                                <td>150</td>
+                                <td>45.0h</td>
+                                <td>899.12</td>
+                                <td>$89.91</td>
+                                <td><span class="priority medium">Medium</span></td>
+                                <td><span class="status warning">Deadline Risk</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics" class="section">
+                <div class="section-header">
+                    <h2>Analytics</h2>
+                    <p>Data exploration and insights from CNC operations</p>
+                </div>
+
+                <div class="visualization-grid">
+                    <div class="viz-card">
+                        <h3>📊 Energy Distribution</h3>
+                        <img src="../../../visualizations/eda_overview.png" alt="EDA Overview" class="viz-image">
+                    </div>
+                    <div class="viz-card">
+                        <h3>🔥 Feature Correlation</h3>
+                        <img src="../../../visualizations/correlation_heatmap.png" alt="Correlation Heatmap"
+                            class="viz-image">
+                    </div>
+                    <div class="viz-card">
+                        <h3>💵 Energy Cost by Hour</h3>
+                        <img src="../../../visualizations/energy_cost_by_hour.png" alt="Energy Cost by Hour"
+                            class="viz-image">
+                    </div>
+                    <div class="viz-card">
+                        <h3>📈 Production Timeline</h3>
+                        <img src="../../../visualizations/production_schedule_gantt.png" alt="Gantt Chart"
+                            class="viz-image">
+                    </div>
+                </div>
+
+                <!-- Key Insights -->
+                <div class="insights-container">
+                    <h3>💡 Key Insights</h3>
+                    <div class="insights-grid">
+                        <div class="insight-card">
+                            <div class="insight-icon">⚡</div>
+                            <h4>Cutting Operations</h4>
+                            <p>Cutting operations consume 99%+ of total energy. Optimizing cutting parameters offers the
+                                biggest savings potential.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">🕐</div>
+                            <h4>Off-Peak Scheduling</h4>
+                            <p>Running jobs during off-peak hours (nights/weekends) reduces energy costs by up to 33%.
+                            </p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">🔧</div>
+                            <h4>Material Impact</h4>
+                            <p>Titanium requires ~4x more energy than Aluminum. Material sequencing affects total
+                                consumption.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">📐</div>
+                            <h4>Duration Matters</h4>
+                            <p>Operation duration and material removal rate account for 88% of energy prediction
+                                accuracy.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Model Section -->
+            <section id="model" class="section">
+                <div class="section-header">
+                    <h2>Machine Learning Model</h2>
+                    <p>Gradient Boosting model for energy consumption prediction</p>
+                </div>
+
+                <!-- Model Performance -->
+                <div class="model-performance">
+                    <div class="performance-card main">
+                        <div class="model-badge">
+                            <span class="badge-icon">🏆</span>
+                            <span>Best Model</span>
+                        </div>
+                        <h3>Gradient Boosting</h3>
+                        <div class="metrics-row">
+                            <div class="metric">
+                                <span class="metric-value">0.9027</span>
+                                <span class="metric-label">R² Score</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value">0.0001</span>
+                                <span class="metric-label">RMSE (kWh)</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value">0.0000</span>
+                                <span class="metric-label">MAE (kWh)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Model Comparison -->
+                <div class="model-comparison">
+                    <h3>📊 Model Comparison</h3>
+                    <div class="comparison-grid">
+                        <div class="model-card">
+                            <h4>Linear Regression</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>R²</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 32.8%"></div>
+                                    </div>
+                                    <span>0.328</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span>RMSE</span>
+                                    <span class="value">0.0001 kWh</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="model-card">
+                            <h4>Random Forest</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>R²</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 72.34%"></div>
+                                    </div>
+                                    <span>0.723</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span>RMSE</span>
+                                    <span class="value">0.0001 kWh</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="model-card active">
+                            <div class="best-badge">Best</div>
+                            <h4>Gradient Boosting</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>R²</span>
+                                    <div class="progress-bar">
+                                        <div class="progress best" style="width: 90.27%"></div>
+                                    </div>
+                                    <span>0.903</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span>RMSE</span>
+                                    <span class="value">0.0000 kWh</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Importance -->
+                <div class="feature-importance">
+                    <h3>🎯 Feature Importance</h3>
+                    <div class="features-chart">
+                        <img src="../../../visualizations/feature_importance.png" alt="Feature Importance"
+                            class="viz-image">
+                    </div>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <span class="feature-name">Duration Minutes</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 94%"></div>
+                            </div>
+                            <span class="feature-value">93.8%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Spindle Speed</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 3%"></div>
+                            </div>
+                            <span class="feature-value">1.6%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Ambient Temperature</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 2%"></div>
+                            </div>
+                            <span class="feature-value">1.2%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Other Features</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 7%"></div>
+                            </div>
+                            <span class="feature-value">3.4%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Predictions Visualization -->
+                <div class="predictions-viz">
+                    <h3>🔮 Prediction Accuracy</h3>
+                    <img src="../../../visualizations/predictions_comparison.png" alt="Predictions Comparison"
+                        class="viz-image full-width">
+                    <p class="viz-caption">Actual vs Predicted energy consumption across all three models. Points closer
+                        to the diagonal line indicate better predictions.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

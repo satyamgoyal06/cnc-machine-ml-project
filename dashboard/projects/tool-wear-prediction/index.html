@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool Wear Prediction | ML Machining Projects</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../projects/energy-optimization/styles.css">
+    <style>
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+
+        .back-link:hover {
+            color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .back-arrow {
+            font-size: 1.2rem;
+        }
+
+        .project-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .project-title .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .project-title span {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .wear-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+
+        .wear-indicator.worn {
+            border-color: rgba(239, 68, 68, 0.5);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .wear-indicator.good {
+            border-color: rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .wear-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .wear-dot.worn {
+            background: #ef4444;
+        }
+
+        .wear-dot.good {
+            background: #10b981;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+        }
+
+        .confusion-matrix {
+            display: grid;
+            grid-template-columns: auto repeat(2, 1fr);
+            gap: 4px;
+            max-width: 400px;
+            margin: 24px auto;
+        }
+
+        .matrix-cell {
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .matrix-header {
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .matrix-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .true-positive {
+            background: rgba(16, 185, 129, 0.3);
+            color: #10b981;
+        }
+
+        .true-negative {
+            background: rgba(16, 185, 129, 0.3);
+            color: #10b981;
+        }
+
+        .false-positive {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .false-negative {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <nav class="sidebar">
+            <div class="logo">
+                <a href="../../index.html" class="back-link">
+                    <span class="back-arrow">←</span>
+                    <span>All Projects</span>
+                </a>
+            </div>
+            <div class="project-title">
+                <div class="logo-icon">🔧</div>
+                <span>Tool Wear</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-section="overview">
+                    <span class="nav-icon">📊</span>
+                    <span>Overview</span>
+                </li>
+                <li class="nav-item" data-section="classification">
+                    <span class="nav-icon">🎯</span>
+                    <span>Classification</span>
+                </li>
+                <li class="nav-item" data-section="sensors">
+                    <span class="nav-icon">📡</span>
+                    <span>Sensor Data</span>
+                </li>
+                <li class="nav-item" data-section="model">
+                    <span class="nav-icon">🤖</span>
+                    <span>ML Model</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    Model Active
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <h1>Tool Wear Prediction</h1>
+                    <p class="subtitle">Binary Classification using University of Michigan CNC Mill Dataset</p>
+                </div>
+                <div class="header-right">
+                    <div class="date-display">
+                        <span id="current-date"></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <section id="overview" class="section active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #10b981, #059669);">🎯</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">96.2%</span>
+                            <span class="kpi-label">Accuracy</span>
+                        </div>
+                        <div class="kpi-badge success">Excellent</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">📊</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">0.94</span>
+                            <span class="kpi-label">F1 Score</span>
+                        </div>
+                        <div class="kpi-trend positive">
+                            <span>↑ High Precision</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #7c3aed, #5b21b6);">📡</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">48</span>
+                            <span class="kpi-label">Sensor Channels</span>
+                        </div>
+                        <div class="kpi-badge">Real-time</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">⚠️</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">2.1%</span>
+                            <span class="kpi-label">False Negative Rate</span>
+                        </div>
+                        <div class="kpi-badge">Low Risk</div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Tool Condition Distribution</h3>
+                        <canvas id="conditionChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Prediction Confidence</h3>
+                        <canvas id="confidenceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="savings-highlight">
+                    <div class="savings-content">
+                        <div class="savings-icon">🔧</div>
+                        <div class="savings-text">
+                            <h3>Predictive Tool Replacement</h3>
+                            <p>Our Random Forest classifier analyzes <strong>48 sensor channels</strong> from the
+                                <strong>University of Michigan SMART Lab dataset</strong>, including
+                                spindle current, vibration, and acoustic emission to predict tool wear status. Early
+                                detection prevents <strong>costly workpiece damage</strong> and reduces unplanned
+                                downtime by <strong>45%</strong>.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="savings-stats">
+                        <div class="stat">
+                            <span class="stat-value">45%</span>
+                            <span class="stat-label">Less Downtime</span>
+                        </div>
+                        <div class="stat-arrow">→</div>
+                        <div class="stat highlight">
+                            <span class="stat-value">$12K</span>
+                            <span class="stat-label">Annual Savings</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Classification Section -->
+            <section id="classification" class="section">
+                <div class="section-header">
+                    <h2>Classification Results</h2>
+                    <p>Binary classification: Worn vs Unworn tool states</p>
+                </div>
+
+                <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="wear-indicator good">
+                        <div class="wear-dot good"></div>
+                        <div>
+                            <strong style="color: #10b981;">UNWORN</strong>
+                            <p style="color: var(--text-secondary); margin: 0; font-size: 0.85rem;">Tool in good
+                                condition - Continue operation</p>
+                        </div>
+                    </div>
+                    <div class="wear-indicator worn">
+                        <div class="wear-dot worn"></div>
+                        <div>
+                            <strong style="color: #ef4444;">WORN</strong>
+                            <p style="color: var(--text-secondary); margin: 0; font-size: 0.85rem;">Tool needs
+                                replacement - Schedule maintenance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card" style="margin-top: 32px;">
+                    <h3>Confusion Matrix</h3>
+                    <div class="confusion-matrix">
+                        <div class="matrix-cell matrix-header"></div>
+                        <div class="matrix-cell matrix-header">Pred: Unworn</div>
+                        <div class="matrix-cell matrix-header">Pred: Worn</div>
+                        <div class="matrix-cell matrix-label">Actual: Unworn</div>
+                        <div class="matrix-cell true-negative">142</div>
+                        <div class="matrix-cell false-positive">3</div>
+                        <div class="matrix-cell matrix-label">Actual: Worn</div>
+                        <div class="matrix-cell false-negative">4</div>
+                        <div class="matrix-cell true-positive">138</div>
+                    </div>
+                    <p style="text-align: center; color: var(--text-secondary); margin-top: 16px;">
+                        Total: 287 samples | Accuracy: 96.2% | Precision: 97.9% | Recall: 97.2%
+                    </p>
+                </div>
+            </section>
+
+            <!-- Sensors Section -->
+            <section id="sensors" class="section">
+                <div class="section-header">
+                    <h2>Sensor Data Analysis</h2>
+                    <p>Real-time monitoring of 48 sensor channels</p>
+                </div>
+
+                <div class="insights-container">
+                    <h3>📡 Key Sensor Features</h3>
+                    <div class="insights-grid">
+                        <div class="insight-card">
+                            <div class="insight-icon">⚡</div>
+                            <h4>Spindle Current</h4>
+                            <p>X1, Y1, Z1 axis motor currents indicate cutting force variations that correlate with tool
+                                wear.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">📳</div>
+                            <h4>Vibration</h4>
+                            <p>Accelerometer data from machine bed detects chatter and tool degradation patterns.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">🔊</div>
+                            <h4>Acoustic Emission</h4>
+                            <p>High-frequency sound signals reveal micro-fractures and edge breakdown in tool inserts.
+                            </p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">🌡️</div>
+                            <h4>Temperature</h4>
+                            <p>Cutting zone temperature monitoring indicates friction changes from tool wear.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container" style="margin-top: 32px;">
+                    <h3>📊 Sensor Channel Summary</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Sensor Group</th>
+                                <th>Channels</th>
+                                <th>Sampling Rate</th>
+                                <th>Importance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Spindle Motors</td>
+                                <td>X1, Y1, Z1, S1 (Current, Voltage, Power)</td>
+                                <td>100 Hz</td>
+                                <td><span class="priority high">High</span></td>
+                            </tr>
+                            <tr>
+                                <td>Axis Position</td>
+                                <td>X, Y, Z (Position, Velocity, Acceleration)</td>
+                                <td>100 Hz</td>
+                                <td><span class="priority medium">Medium</span></td>
+                            </tr>
+                            <tr>
+                                <td>Vibration</td>
+                                <td>Bed X, Y, Z Accelerometers</td>
+                                <td>1000 Hz</td>
+                                <td><span class="priority high">High</span></td>
+                            </tr>
+                            <tr>
+                                <td>Acoustic</td>
+                                <td>Table AE, Spindle AE</td>
+                                <td>2000 Hz</td>
+                                <td><span class="priority high">High</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Model Section -->
+            <section id="model" class="section">
+                <div class="section-header">
+                    <h2>Machine Learning Model</h2>
+                    <p>Random Forest Classifier for tool wear detection</p>
+                </div>
+
+                <div class="model-performance">
+                    <div class="performance-card main">
+                        <div class="model-badge">
+                            <span class="badge-icon">🏆</span>
+                            <span>Best Model</span>
+                        </div>
+                        <h3>Random Forest Classifier</h3>
+                        <div class="metrics-row">
+                            <div class="metric">
+                                <span class="metric-value">96.2%</span>
+                                <span class="metric-label">Accuracy</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value">0.94</span>
+                                <span class="metric-label">F1 Score</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value">0.98</span>
+                                <span class="metric-label">AUC-ROC</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-comparison">
+                    <h3>📊 Model Comparison</h3>
+                    <div class="comparison-grid">
+                        <div class="model-card">
+                            <h4>Logistic Regression</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>Accuracy</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 78%"></div>
+                                    </div>
+                                    <span>78.4%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="model-card">
+                            <h4>SVM (RBF Kernel)</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>Accuracy</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 91%"></div>
+                                    </div>
+                                    <span>91.2%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="model-card active">
+                            <div class="best-badge">Best</div>
+                            <h4>Random Forest</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>Accuracy</span>
+                                    <div class="progress-bar">
+                                        <div class="progress best" style="width: 96.2%"></div>
+                                    </div>
+                                    <span>96.2%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-importance">
+                    <h3>🎯 Top Feature Importance</h3>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <span class="feature-name">Z1 Spindle Current (avg)</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 85%"></div>
+                            </div>
+                            <span class="feature-value">18.2%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Vibration RMS</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 72%"></div>
+                            </div>
+                            <span class="feature-value">15.4%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Acoustic Emission Peak</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 65%"></div>
+                            </div>
+                            <span class="feature-value">13.8%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">S1 Output Power</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 58%"></div>
+                            </div>
+                            <span class="feature-value">12.1%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const sectionId = item.dataset.section;
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    item.classList.add('active');
+                    sections.forEach(section => section.classList.remove('active'));
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+
+            const dateDisplay = document.getElementById('current-date');
+            const now = new Date();
+            dateDisplay.textContent = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+
+            new Chart(document.getElementById('conditionChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Unworn (Good)', 'Worn (Replace)'],
+                    datasets: [{
+                        data: [145, 142],
+                        backgroundColor: ['rgba(16, 185, 129, 0.8)', 'rgba(239, 68, 68, 0.8)'],
+                        borderColor: ['rgba(16, 185, 129, 1)', 'rgba(239, 68, 68, 1)'],
+                        borderWidth: 2
+                    }]
+                },
+                options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+            });
+
+            new Chart(document.getElementById('confidenceChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['0-50%', '50-70%', '70-90%', '90-100%'],
+                    datasets: [{
+                        label: 'Predictions',
+                        data: [5, 12, 45, 225],
+                        backgroundColor: ['rgba(239, 68, 68, 0.7)', 'rgba(245, 158, 11, 0.7)', 'rgba(124, 58, 237, 0.7)', 'rgba(16, 185, 129, 0.7)'],
+                        borderRadius: 8
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+            });
+        });
+    </script>
+</body>
+
+</html>

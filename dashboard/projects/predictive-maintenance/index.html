@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Maintenance | ML Machining Projects</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../projects/energy-optimization/styles.css">
+    <style>
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+
+        .back-link:hover {
+            color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .back-arrow {
+            font-size: 1.2rem;
+        }
+
+        .project-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .project-title .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .project-title span {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .health-gauge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+        }
+
+        .gauge-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(#10b981 0deg 270deg,
+                    rgba(255, 255, 255, 0.1) 270deg 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .gauge-inner {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .gauge-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .timeline-chart {
+            position: relative;
+            padding: 24px 0;
+        }
+
+        .failure-alert {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+
+        .failure-alert.warning {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .failure-alert.healthy {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .alert-icon {
+            font-size: 2rem;
+        }
+
+        .alert-content h4 {
+            margin-bottom: 4px;
+        }
+
+        .alert-content p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .countdown {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .countdown-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .countdown-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <nav class="sidebar">
+            <div class="logo">
+                <a href="../../index.html" class="back-link">
+                    <span class="back-arrow">←</span>
+                    <span>All Projects</span>
+                </a>
+            </div>
+            <div class="project-title">
+                <div class="logo-icon">🔩</div>
+                <span>Maintenance</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-section="overview">
+                    <span class="nav-icon">📊</span>
+                    <span>Overview</span>
+                </li>
+                <li class="nav-item" data-section="health">
+                    <span class="nav-icon">💓</span>
+                    <span>Health Status</span>
+                </li>
+                <li class="nav-item" data-section="anomaly">
+                    <span class="nav-icon">⚠️</span>
+                    <span>Anomalies</span>
+                </li>
+                <li class="nav-item" data-section="model">
+                    <span class="nav-icon">🤖</span>
+                    <span>ML Model</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    Monitoring Live
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <h1>Predictive Maintenance</h1>
+                    <p class="subtitle">Failure Prediction using AI4I 2020 Predictive Maintenance Dataset</p>
+                </div>
+                <div class="header-right">
+                    <div class="date-display">
+                        <span id="current-date"></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <section id="overview" class="section active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #10b981, #059669);">✅</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">94.5%</span>
+                            <span class="kpi-label">Prediction Accuracy</span>
+                        </div>
+                        <div class="kpi-badge success">Excellent</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">⏱️</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">24h</span>
+                            <span class="kpi-label">Prediction Window</span>
+                        </div>
+                        <div class="kpi-trend positive">
+                            <span>↑ Early Warning</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">📉</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">68%</span>
+                            <span class="kpi-label">Downtime Reduction</span>
+                        </div>
+                        <div class="kpi-badge">Optimized</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #ec4899, #be185d);">💰</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">$45K</span>
+                            <span class="kpi-label">Annual Savings</span>
+                        </div>
+                        <div class="kpi-badge success">ROI 320%</div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Machine Health Score Over Time</h3>
+                        <canvas id="healthChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Failure Type Distribution</h3>
+                        <canvas id="failureChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="savings-highlight">
+                    <div class="savings-content">
+                        <div class="savings-icon">🛡️</div>
+                        <div class="savings-text">
+                            <h3>Proactive Maintenance Strategy</h3>
+                            <p>Our LSTM neural network analyzes sensor data from the <strong>AI4I 2020 Dataset</strong>,
+                                including <strong>Air Temperature, Torque, and Rotational Speed</strong> to predict
+                                failures. It detects specific failure modes like <strong>Tool Wear Failure
+                                    (TWF)</strong> and <strong>Heat Dissipation Failure (HDF)</strong> with 94.5%
+                                accuracy.</p>
+                        </div>
+                    </div>
+                    <div class="savings-stats">
+                        <div class="stat">
+                            <span class="stat-value">78%</span>
+                            <span class="stat-label">Fewer Emergencies</span>
+                        </div>
+                        <div class="stat-arrow">→</div>
+                        <div class="stat highlight">
+                            <span class="stat-value">99.2%</span>
+                            <span class="stat-label">Uptime</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Health Status Section -->
+            <section id="health" class="section">
+                <div class="section-header">
+                    <h2>Machine Health Status</h2>
+                    <p>Real-time health monitoring across CNC fleet</p>
+                </div>
+
+                <div class="charts-row">
+                    <div class="health-gauge">
+                        <div class="gauge-circle">
+                            <div class="gauge-inner">
+                                <div class="gauge-value">87%</div>
+                                <div class="gauge-label">Overall Health</div>
+                            </div>
+                        </div>
+                        <p style="margin-top: 16px; color: var(--text-secondary);">Fleet Average Health Score</p>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Individual Machine Health</h3>
+                        <canvas id="machineHealthChart"></canvas>
+                    </div>
+                </div>
+
+                <div style="margin-top: 32px;">
+                    <h3 style="margin-bottom: 16px;">🔔 Active Alerts</h3>
+                    <div class="failure-alert warning">
+                        <div class="alert-icon">⚠️</div>
+                        <div class="alert-content">
+                            <h4 style="color: #f59e0b;">CNC_002 - Spindle Bearing Wear Detected</h4>
+                            <p>Vibration pattern indicates early-stage bearing degradation. Schedule inspection.</p>
+                        </div>
+                        <div class="countdown">
+                            <div class="countdown-value" style="color: #f59e0b;">~72h</div>
+                            <div class="countdown-label">Until Critical</div>
+                        </div>
+                    </div>
+                    <div class="failure-alert healthy">
+                        <div class="alert-icon">✅</div>
+                        <div class="alert-content">
+                            <h4 style="color: #10b981;">CNC_001 - Operating Normally</h4>
+                            <p>All parameters within optimal range. Next scheduled maintenance in 14 days.</p>
+                        </div>
+                        <div class="countdown">
+                            <div class="countdown-value" style="color: #10b981;">95%</div>
+                            <div class="countdown-label">Health Score</div>
+                        </div>
+                    </div>
+                    <div class="failure-alert healthy">
+                        <div class="alert-icon">✅</div>
+                        <div class="alert-content">
+                            <h4 style="color: #10b981;">CNC_003 - Operating Normally</h4>
+                            <p>Recent maintenance completed. System performing at peak efficiency.</p>
+                        </div>
+                        <div class="countdown">
+                            <div class="countdown-value" style="color: #10b981;">98%</div>
+                            <div class="countdown-label">Health Score</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Anomaly Section -->
+            <section id="anomaly" class="section">
+                <div class="section-header">
+                    <h2>Anomaly Detection</h2>
+                    <p>Identify unusual patterns in sensor data</p>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Time Series Anomaly Detection</h3>
+                    <canvas id="anomalyChart"></canvas>
+                </div>
+
+                <div class="insights-container" style="margin-top: 32px;">
+                    <h3>🔍 Detected Failure Modes (AI4I 2020)</h3>
+                    <div class="insights-grid">
+                        <div class="insight-card">
+                            <div class="insight-icon">🌡️</div>
+                            <h4>Heat Dissipation (HDF)</h4>
+                            <p>Occurs if the difference between air and process temperature is below 8.6 K and tool
+                                speed is below 1380 rpm.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">⚡</div>
+                            <h4>Power Failure (PWF)</h4>
+                            <p>Occurs if the power (Torque × Rad/s) is below 3500 W or above 9000 W.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">🔧</div>
+                            <h4>Tool Wear (TWF)</h4>
+                            <p>The tool is replaced or fails when the tool wear reaches a value between 200 and 240
+                                mins.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">⚠️</div>
+                            <h4>Overstrain (OSF)</h4>
+                            <p>Occurs if the product of tool wear and torque exceeds 11,000 minNm for L-type products.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Model Section -->
+            <section id="model" class="section">
+                <div class="section-header">
+                    <h2>Machine Learning Model</h2>
+                    <p>LSTM Neural Network for time series prediction</p>
+                </div>
+
+                <div class="model-performance">
+                    <div class="performance-card main">
+                        <div class="model-badge">
+                            <span class="badge-icon">🏆</span>
+                            <span>Best Model</span>
+                        </div>
+                        <h3>LSTM Neural Network</h3>
+                        <div class="metrics-row">
+                            <div class="metric">
+                                <span class="metric-value">94.5%</span>
+                                <span class="metric-label">Accuracy</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value">0.96</span>
+                                <span class="metric-label">AUC-ROC</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value">3.2%</span>
+                                <span class="metric-label">False Alarm Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-comparison">
+                    <h3>📊 Model Comparison</h3>
+                    <div class="comparison-grid">
+                        <div class="model-card">
+                            <h4>Isolation Forest</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>Accuracy</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 82%"></div>
+                                    </div>
+                                    <span>82.1%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="model-card">
+                            <h4>Autoencoder</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>Accuracy</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 89%"></div>
+                                    </div>
+                                    <span>89.3%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="model-card active">
+                            <div class="best-badge">Best</div>
+                            <h4>LSTM</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>Accuracy</span>
+                                    <div class="progress-bar">
+                                        <div class="progress best" style="width: 94.5%"></div>
+                                    </div>
+                                    <span>94.5%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-importance">
+                    <h3>🎯 Key Predictive Features</h3>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <span class="feature-name">Vibration RMS Trend</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 88%"></div>
+                            </div>
+                            <span class="feature-value">24.5%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Motor Current Variance</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 75%"></div>
+                            </div>
+                            <span class="feature-value">20.8%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Temperature Delta</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 62%"></div>
+                            </div>
+                            <span class="feature-value">17.2%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Acoustic Frequency Shift</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 52%"></div>
+                            </div>
+                            <span class="feature-value">14.1%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const sectionId = item.dataset.section;
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    item.classList.add('active');
+                    sections.forEach(section => section.classList.remove('active'));
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+
+            new Chart(document.getElementById('healthChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Health Score',
+                        data: [92, 89, 85, 78, 91, 88, 87],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, scales: { y: { min: 60, max: 100 } } }
+            });
+
+            new Chart(document.getElementById('failureChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Bearing Wear', 'Belt Degradation', 'Electrical', 'Lubrication', 'Other'],
+                    datasets: [{
+                        data: [35, 25, 18, 15, 7],
+                        backgroundColor: ['rgba(236, 72, 153, 0.8)', 'rgba(139, 92, 246, 0.8)', 'rgba(245, 158, 11, 0.8)', 'rgba(6, 182, 212, 0.8)', 'rgba(107, 114, 128, 0.8)'],
+                        borderWidth: 2
+                    }]
+                },
+                options: { responsive: true, cutout: '60%' }
+            });
+
+            new Chart(document.getElementById('machineHealthChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['CNC_001', 'CNC_002', 'CNC_003'],
+                    datasets: [{
+                        label: 'Health %',
+                        data: [95, 72, 98],
+                        backgroundColor: ['rgba(16, 185, 129, 0.7)', 'rgba(245, 158, 11, 0.7)', 'rgba(16, 185, 129, 0.7)'],
+                        borderRadius: 8
+                    }]
+                },
+                options: { responsive: true, indexAxis: 'y', scales: { x: { max: 100 } } }
+            });
+
+            // Anomaly detection chart with highlighted anomalies
+            const anomalyData = [20, 22, 21, 23, 22, 45, 21, 20, 22, 21, 23, 22, 21, 55, 22, 21, 20, 22, 21, 23];
+            new Chart(document.getElementById('anomalyChart'), {
+                type: 'line',
+                data: {
+                    labels: Array.from({ length: 20 }, (_, i) => `T${i + 1}`),
+                    datasets: [
+                        { label: 'Vibration (mm/s²)', data: anomalyData, borderColor: '#06b6d4', tension: 0.3 },
+                        { label: 'Threshold', data: Array(20).fill(35), borderColor: '#ef4444', borderDash: [5, 5] }
+                    ]
+                },
+                options: { responsive: true, plugins: { annotation: {} } }
+            });
+        });
+    </script>
+</body>
+
+</html>

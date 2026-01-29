@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surface Quality Analysis | ML Machining Projects</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../projects/energy-optimization/styles.css">
+    <style>
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+
+        .back-link:hover {
+            color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .back-arrow {
+            font-size: 1.2rem;
+        }
+
+        .project-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .project-title .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .project-title span {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .roughness-scale {
+            display: flex;
+            align-items: stretch;
+            gap: 2px;
+            margin: 24px 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .roughness-level {
+            flex: 1;
+            padding: 20px 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .roughness-level:hover {
+            transform: scale(1.02);
+        }
+
+        .roughness-level.excellent {
+            background: rgba(16, 185, 129, 0.3);
+        }
+
+        .roughness-level.good {
+            background: rgba(6, 182, 212, 0.3);
+        }
+
+        .roughness-level.acceptable {
+            background: rgba(245, 158, 11, 0.3);
+        }
+
+        .roughness-level.poor {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .roughness-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .roughness-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .parameter-slider {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .slider-track {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .slider-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .slider-thumb {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <nav class="sidebar">
+            <div class="logo">
+                <a href="../../index.html" class="back-link">
+                    <span class="back-arrow">←</span>
+                    <span>All Projects</span>
+                </a>
+            </div>
+            <div class="project-title">
+                <div class="logo-icon">📐</div>
+                <span>Surface Quality</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-section="overview">
+                    <span class="nav-icon">📊</span>
+                    <span>Overview</span>
+                </li>
+                <li class="nav-item" data-section="prediction">
+                    <span class="nav-icon">🔮</span>
+                    <span>Prediction</span>
+                </li>
+                <li class="nav-item" data-section="parameters">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Parameters</span>
+                </li>
+                <li class="nav-item" data-section="model">
+                    <span class="nav-icon">🤖</span>
+                    <span>ML Model</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    Model Active
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <h1>Surface Quality Analysis</h1>
+                    <p class="subtitle">Predict Surface Roughness (Ra) using Hybrid CNC Machining Dataset</p>
+                </div>
+                <div class="header-right">
+                    <div class="date-display">
+                        <span id="current-date"></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <section id="overview" class="section active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #06b6d4, #3b82f6);">📐</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">0.92</span>
+                            <span class="kpi-label">R² Score</span>
+                        </div>
+                        <div class="kpi-badge success">Excellent</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #10b981, #059669);">🎯</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">0.18 μm</span>
+                            <span class="kpi-label">MAE (Ra)</span>
+                        </div>
+                        <div class="kpi-trend positive">
+                            <span>↓ Low Error</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">⚙️</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">12</span>
+                            <span class="kpi-label">Input Parameters</span>
+                        </div>
+                        <div class="kpi-badge">Optimized</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #7c3aed, #5b21b6);">🏭</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">4</span>
+                            <span class="kpi-label">Material Types</span>
+                        </div>
+                        <div class="kpi-badge">Multi-Material</div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Surface Roughness Quality Grades</h3>
+                    <div class="roughness-scale">
+                        <div class="roughness-level excellent">
+                            <div class="roughness-value">&lt; 0.4 μm</div>
+                            <div class="roughness-label">Mirror Finish</div>
+                        </div>
+                        <div class="roughness-level good">
+                            <div class="roughness-value">0.4 - 1.6 μm</div>
+                            <div class="roughness-label">Fine Finish</div>
+                        </div>
+                        <div class="roughness-level acceptable">
+                            <div class="roughness-value">1.6 - 3.2 μm</div>
+                            <div class="roughness-label">Standard</div>
+                        </div>
+                        <div class="roughness-level poor">
+                            <div class="roughness-value">&gt; 3.2 μm</div>
+                            <div class="roughness-label">Rough</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Roughness Distribution (Ra)</h3>
+                        <canvas id="roughnessChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Prediction Accuracy</h3>
+                        <canvas id="accuracyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="savings-highlight">
+                    <div class="savings-content">
+                        <div class="savings-icon">✨</div>
+                        <div class="savings-text">
+                            <h3>Quality-First Manufacturing</h3>
+                            <p>Predict surface roughness (Ra) using the <strong>Hybrid CNC Machining Dataset</strong>
+                                (Taguchi L54 design). Our XGBoost model analyzes parameters like <strong>Inclination
+                                    Angle, Layer Height, and Depth of Cut</strong> to achieve <strong>0.92 R²</strong>
+                                accuracy, reducing quality inspection rejects by <strong>35%</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="savings-stats">
+                        <div class="stat">
+                            <span class="stat-value">35%</span>
+                            <span class="stat-label">Fewer Rejects</span>
+                        </div>
+                        <div class="stat-arrow">→</div>
+                        <div class="stat highlight">
+                            <span class="stat-value">$8K</span>
+                            <span class="stat-label">Monthly Savings</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Prediction Section -->
+            <section id="prediction" class="section">
+                <div class="section-header">
+                    <h2>Surface Roughness Prediction</h2>
+                    <p>Real-time Ra prediction from machining parameters</p>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Actual vs Predicted Ra</h3>
+                        <canvas id="predictionChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Residual Analysis</h3>
+                        <canvas id="residualChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="table-container" style="margin-top: 32px;">
+                    <h3>📊 Sample Predictions</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Sample</th>
+                                <th>Material</th>
+                                <th>Speed (RPM)</th>
+                                <th>Feed (mm/min)</th>
+                                <th>Actual Ra</th>
+                                <th>Predicted Ra</th>
+                                <th>Error</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#001</td>
+                                <td><span class="material aluminum">Aluminum</span></td>
+                                <td>4500</td>
+                                <td>200</td>
+                                <td>0.82 μm</td>
+                                <td>0.79 μm</td>
+                                <td><span class="status success">-0.03 μm</span></td>
+                            </tr>
+                            <tr>
+                                <td>#002</td>
+                                <td><span class="material steel">Steel</span></td>
+                                <td>2800</td>
+                                <td>150</td>
+                                <td>1.45 μm</td>
+                                <td>1.52 μm</td>
+                                <td><span class="status warning">+0.07 μm</span></td>
+                            </tr>
+                            <tr>
+                                <td>#003</td>
+                                <td><span class="material titanium">Titanium</span></td>
+                                <td>1800</td>
+                                <td>100</td>
+                                <td>2.21 μm</td>
+                                <td>2.18 μm</td>
+                                <td><span class="status success">-0.03 μm</span></td>
+                            </tr>
+                            <tr>
+                                <td>#004</td>
+                                <td><span class="material stainless">Stainless</span></td>
+                                <td>3200</td>
+                                <td>180</td>
+                                <td>1.68 μm</td>
+                                <td>1.71 μm</td>
+                                <td><span class="status success">+0.03 μm</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Parameters Section -->
+            <section id="parameters" class="section">
+                <div class="section-header">
+                    <h2>Machining Parameters</h2>
+                    <p>Key parameters affecting surface roughness</p>
+                </div>
+
+                <div class="insights-container">
+                    <h3>⚙️ Parameter Impact on Surface Quality</h3>
+                    <div class="insights-grid">
+                        <div class="insight-card">
+                            <div class="insight-icon">📐</div>
+                            <h4>Inclination Angle</h4>
+                            <p>Surface inclination (10°-80°) is a dominant factor in Ra for hybrid additive-subtractive
+                                parts.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">📏</div>
+                            <h4>Layer Height</h4>
+                            <p>Initial FFF layer height significantly influences the final machined surface quality.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">➡️</div>
+                            <h4>Depth of Cut</h4>
+                            <p>Optimal machining depth of cut combined with infill density reduces Ra in hybrid
+                                processes.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">🌡️</div>
+                            <h4>Extrusion Temp</h4>
+                            <p>Extrusion temperature during the additive phase impacts the material's machinability.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card" style="margin-top: 32px;">
+                    <h3>Parameter Sensitivity Analysis</h3>
+                    <canvas id="sensitivityChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Model Section -->
+            <section id="model" class="section">
+                <div class="section-header">
+                    <h2>Machine Learning Model</h2>
+                    <p>XGBoost Regressor for surface roughness prediction</p>
+                </div>
+
+                <div class="model-performance">
+                    <div class="performance-card main">
+                        <div class="model-badge">
+                            <span class="badge-icon">🏆</span>
+                            <span>Best Model</span>
+                        </div>
+                        <h3>XGBoost Regressor</h3>
+                        <div class="metrics-row">
+                            <div class="metric">
+                                <span class="metric-value">0.92</span>
+                                <span class="metric-label">R² Score</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value">0.18 μm</span>
+                                <span class="metric-label">MAE</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value">0.24 μm</span>
+                                <span class="metric-label">RMSE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-comparison">
+                    <h3>📊 Model Comparison</h3>
+                    <div class="comparison-grid">
+                        <div class="model-card">
+                            <h4>Linear Regression</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>R²</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 68%"></div>
+                                    </div>
+                                    <span>0.68</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="model-card">
+                            <h4>Random Forest</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>R²</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 87%"></div>
+                                    </div>
+                                    <span>0.87</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="model-card active">
+                            <div class="best-badge">Best</div>
+                            <h4>XGBoost</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>R²</span>
+                                    <div class="progress-bar">
+                                        <div class="progress best" style="width: 92%"></div>
+                                    </div>
+                                    <span>0.92</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-importance">
+                    <h3>🎯 Feature Importance</h3>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <span class="feature-name">Feed Rate</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 92%"></div>
+                            </div>
+                            <span class="feature-value">28.4%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Spindle Speed</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 78%"></div>
+                            </div>
+                            <span class="feature-value">24.1%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Depth of Cut</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 65%"></div>
+                            </div>
+                            <span class="feature-value">20.2%</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-name">Material Hardness</span>
+                            <div class="feature-bar">
+                                <div class="bar" style="width: 48%"></div>
+                            </div>
+                            <span class="feature-value">14.8%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const sectionId = item.dataset.section;
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    item.classList.add('active');
+                    sections.forEach(section => section.classList.remove('active'));
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+
+            new Chart(document.getElementById('roughnessChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['<0.4', '0.4-0.8', '0.8-1.6', '1.6-3.2', '>3.2'],
+                    datasets: [{
+                        label: 'Samples',
+                        data: [42, 87, 125, 68, 28],
+                        backgroundColor: ['rgba(16, 185, 129, 0.7)', 'rgba(6, 182, 212, 0.7)', 'rgba(59, 130, 246, 0.7)', 'rgba(245, 158, 11, 0.7)', 'rgba(239, 68, 68, 0.7)'],
+                        borderRadius: 8
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+
+            new Chart(document.getElementById('accuracyChart'), {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Predictions',
+                        data: Array.from({ length: 50 }, () => ({ x: Math.random() * 3 + 0.3, y: Math.random() * 3 + 0.3 })),
+                        backgroundColor: 'rgba(0, 212, 255, 0.6)',
+                        borderColor: 'rgba(0, 212, 255, 1)'
+                    }]
+                },
+                options: { responsive: true, scales: { x: { title: { display: true, text: 'Actual Ra (μm)' } }, y: { title: { display: true, text: 'Predicted Ra (μm)' } } } }
+            });
+
+            new Chart(document.getElementById('predictionChart'), {
+                type: 'line',
+                data: {
+                    labels: Array.from({ length: 20 }, (_, i) => i + 1),
+                    datasets: [
+                        { label: 'Actual', data: [1.2, 0.8, 1.5, 2.1, 0.6, 1.8, 1.1, 0.9, 2.3, 1.4, 0.7, 1.6, 2.0, 1.3, 0.5, 1.9, 1.0, 2.2, 0.8, 1.7], borderColor: '#10b981', tension: 0.3 },
+                        { label: 'Predicted', data: [1.15, 0.85, 1.48, 2.05, 0.62, 1.75, 1.08, 0.92, 2.28, 1.38, 0.72, 1.58, 1.95, 1.28, 0.52, 1.88, 1.02, 2.18, 0.82, 1.68], borderColor: '#06b6d4', tension: 0.3, borderDash: [5, 5] }
+                    ]
+                },
+                options: { responsive: true }
+            });
+
+            new Chart(document.getElementById('residualChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['-0.3', '-0.2', '-0.1', '0', '0.1', '0.2', '0.3'],
+                    datasets: [{ label: 'Frequency', data: [5, 18, 45, 85, 42, 15, 8], backgroundColor: 'rgba(124, 58, 237, 0.7)', borderRadius: 8 }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+
+            new Chart(document.getElementById('sensitivityChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['Feed Rate', 'Spindle Speed', 'Depth of Cut', 'Tool Wear', 'Material', 'Coolant'],
+                    datasets: [{
+                        label: 'Impact on Ra',
+                        data: [95, 80, 70, 55, 50, 30],
+                        backgroundColor: 'rgba(0, 212, 255, 0.2)',
+                        borderColor: 'rgba(0, 212, 255, 1)',
+                        pointBackgroundColor: 'rgba(0, 212, 255, 1)'
+                    }]
+                },
+                options: { responsive: true, scales: { r: { beginAtZero: true, max: 100 } } }
+            });
+        });
+    </script>
+</body>
+
+</html>

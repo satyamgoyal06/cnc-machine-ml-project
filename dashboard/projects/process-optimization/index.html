@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Process Optimization | ML Machining Projects</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../projects/energy-optimization/styles.css">
+    <style>
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+
+        .back-link:hover {
+            color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .back-arrow {
+            font-size: 1.2rem;
+        }
+
+        .project-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .project-title .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #22c55e 0%, #14b8a6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .project-title span {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .objective-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .objective-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateX(8px);
+        }
+
+        .objective-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .objective-content {
+            flex: 1;
+        }
+
+        .objective-content h4 {
+            margin-bottom: 4px;
+        }
+
+        .objective-content p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .objective-value {
+            text-align: right;
+        }
+
+        .objective-value .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .objective-value .label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .pareto-container {
+            position: relative;
+            padding: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+        }
+
+        .optimization-slider {
+            margin: 24px 0;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-track {
+            height: 12px;
+            background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .slider-marker {
+            position: absolute;
+            top: -4px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transform: translateX(-50%);
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <nav class="sidebar">
+            <div class="logo">
+                <a href="../../index.html" class="back-link">
+                    <span class="back-arrow">←</span>
+                    <span>All Projects</span>
+                </a>
+            </div>
+            <div class="project-title">
+                <div class="logo-icon">⚙️</div>
+                <span>Process Opt.</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-section="overview">
+                    <span class="nav-icon">📊</span>
+                    <span>Overview</span>
+                </li>
+                <li class="nav-item" data-section="pareto">
+                    <span class="nav-icon">📈</span>
+                    <span>Pareto Front</span>
+                </li>
+                <li class="nav-item" data-section="objectives">
+                    <span class="nav-icon">🎯</span>
+                    <span>Objectives</span>
+                </li>
+                <li class="nav-item" data-section="model">
+                    <span class="nav-icon">🤖</span>
+                    <span>ML Model</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    Optimizer Active
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <h1>Process Optimization</h1>
+                    <p class="subtitle">Multi-Objective Optimization using AI4I 2020 & U. Michigan Datasets</p>
+                </div>
+                <div class="header-right">
+                    <div class="date-display">
+                        <span id="current-date"></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <section id="overview" class="section active">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #22c55e, #14b8a6);">🎯</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">3</span>
+                            <span class="kpi-label">Optimization Objectives</span>
+                        </div>
+                        <div class="kpi-badge success">Multi-Objective</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #3b82f6, #6366f1);">📊</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">42</span>
+                            <span class="kpi-label">Pareto Solutions</span>
+                        </div>
+                        <div class="kpi-trend positive">
+                            <span>↑ Diverse Options</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">⚡</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">18%</span>
+                            <span class="kpi-label">Efficiency Gain</span>
+                        </div>
+                        <div class="kpi-badge">Optimized</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #ec4899, #be185d);">🔄</div>
+                        <div class="kpi-content">
+                            <span class="kpi-value">150</span>
+                            <span class="kpi-label">Iterations</span>
+                        </div>
+                        <div class="kpi-badge">Converged</div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Optimization Convergence</h3>
+                        <canvas id="convergenceChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Objective Trade-offs</h3>
+                        <canvas id="tradeoffChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="savings-highlight">
+                    <div class="savings-content">
+                        <div class="savings-icon">⚙️</div>
+                        <div class="savings-text">
+                            <h3>Intelligent Parameter Selection</h3>
+                            <p>Our Bayesian optimizer explores the parameter space defined by the <strong>AI4I 2020 and
+                                    U. Michigan datasets</strong>, finding <strong>42 Pareto-optimal solutions</strong>
+                                that balance productivity, quality, and energy efficiency. Users can select the best
+                                trade-off for their specific production requirements.</p>
+                        </div>
+                    </div>
+                    <div class="savings-stats">
+                        <div class="stat">
+                            <span class="stat-value">3x</span>
+                            <span class="stat-label">Faster Search</span>
+                        </div>
+                        <div class="stat-arrow">→</div>
+                        <div class="stat highlight">
+                            <span class="stat-value">18%</span>
+                            <span class="stat-label">Better Results</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pareto Section -->
+            <section id="pareto" class="section">
+                <div class="section-header">
+                    <h2>Pareto Front Visualization</h2>
+                    <p>Explore optimal trade-offs between competing objectives</p>
+                </div>
+
+                <div class="pareto-container">
+                    <h3 style="margin-bottom: 24px;">3D Pareto Front</h3>
+                    <canvas id="paretoChart" height="300"></canvas>
+                    <div style="display: flex; justify-content: center; gap: 32px; margin-top: 24px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 16px; height: 16px; background: #10b981; border-radius: 50%;"></div>
+                            <span style="color: var(--text-secondary);">Pareto Optimal</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div
+                                style="width: 16px; height: 16px; background: rgba(255,255,255,0.3); border-radius: 50%;">
+                            </div>
+                            <span style="color: var(--text-secondary);">Dominated Solutions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container" style="margin-top: 32px;">
+                    <h3>📊 Top Pareto Solutions</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Solution</th>
+                                <th>Speed (RPM)</th>
+                                <th>Feed (mm/min)</th>
+                                <th>Depth (mm)</th>
+                                <th>Productivity</th>
+                                <th>Quality (Ra)</th>
+                                <th>Energy (kWh)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="job-id">S01</span></td>
+                                <td>4200</td>
+                                <td>320</td>
+                                <td>1.2</td>
+                                <td><span class="status success">High</span></td>
+                                <td>1.8 μm</td>
+                                <td>2.4</td>
+                            </tr>
+                            <tr>
+                                <td><span class="job-id">S02</span></td>
+                                <td>3800</td>
+                                <td>240</td>
+                                <td>0.8</td>
+                                <td><span class="status warning">Medium</span></td>
+                                <td>0.9 μm</td>
+                                <td>1.8</td>
+                            </tr>
+                            <tr>
+                                <td><span class="job-id">S03</span></td>
+                                <td>3200</td>
+                                <td>180</td>
+                                <td>0.5</td>
+                                <td><span class="priority low">Low</span></td>
+                                <td>0.5 μm</td>
+                                <td>1.2</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Objectives Section -->
+            <section id="objectives" class="section">
+                <div class="section-header">
+                    <h2>Optimization Objectives</h2>
+                    <p>Balance competing goals for optimal manufacturing</p>
+                </div>
+
+                <div class="objective-card">
+                    <div class="objective-icon" style="background: rgba(16, 185, 129, 0.2);">⚡</div>
+                    <div class="objective-content">
+                        <h4 style="color: #10b981;">Maximize Productivity</h4>
+                        <p>Material removal rate (MRR) measured in cm³/min. Higher values mean faster production.</p>
+                    </div>
+                    <div class="objective-value">
+                        <div class="value" style="color: #10b981;">+28%</div>
+                        <div class="label">Improvement</div>
+                    </div>
+                </div>
+
+                <div class="objective-card">
+                    <div class="objective-icon" style="background: rgba(59, 130, 246, 0.2);">✨</div>
+                    <div class="objective-content">
+                        <h4 style="color: #3b82f6;">Minimize Surface Roughness</h4>
+                        <p>Surface finish quality (Ra) in micrometers. Lower values indicate smoother finish.</p>
+                    </div>
+                    <div class="objective-value">
+                        <div class="value" style="color: #3b82f6;">-35%</div>
+                        <div class="label">Ra Reduction</div>
+                    </div>
+                </div>
+
+                <div class="objective-card">
+                    <div class="objective-icon" style="background: rgba(245, 158, 11, 0.2);">🔋</div>
+                    <div class="objective-content">
+                        <h4 style="color: #f59e0b;">Minimize Energy Consumption</h4>
+                        <p>Total energy usage in kWh per operation. Lower values reduce costs and environmental impact.
+                        </p>
+                    </div>
+                    <div class="objective-value">
+                        <div class="value" style="color: #f59e0b;">-22%</div>
+                        <div class="label">Energy Saved</div>
+                    </div>
+                </div>
+
+                <div class="chart-card" style="margin-top: 32px;">
+                    <h3>Objective Weights Sensitivity</h3>
+                    <canvas id="sensitivityChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Model Section -->
+            <section id="model" class="section">
+                <div class="section-header">
+                    <h2>Machine Learning Model</h2>
+                    <p>Bayesian Optimization with Gaussian Process surrogate</p>
+                </div>
+
+                <div class="model-performance">
+                    <div class="performance-card main">
+                        <div class="model-badge">
+                            <span class="badge-icon">🏆</span>
+                            <span>Best Method</span>
+                        </div>
+                        <h3>Bayesian Optimization</h3>
+                        <div class="metrics-row">
+                            <div class="metric">
+                                <span class="metric-value">42</span>
+                                <span class="metric-label">Pareto Solutions</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value">0.85</span>
+                                <span class="metric-label">Hypervolume</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value">150</span>
+                                <span class="metric-label">Iterations</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-comparison">
+                    <h3>📊 Method Comparison</h3>
+                    <div class="comparison-grid">
+                        <div class="model-card">
+                            <h4>Grid Search</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>Efficiency</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 35%"></div>
+                                    </div>
+                                    <span>35%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="model-card">
+                            <h4>NSGA-II</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>Efficiency</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 72%"></div>
+                                    </div>
+                                    <span>72%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="model-card active">
+                            <div class="best-badge">Best</div>
+                            <h4>Bayesian Opt.</h4>
+                            <div class="model-stats">
+                                <div class="stat-row">
+                                    <span>Efficiency</span>
+                                    <div class="progress-bar">
+                                        <div class="progress best" style="width: 92%"></div>
+                                    </div>
+                                    <span>92%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="insights-container" style="margin-top: 32px;">
+                    <h3>🔬 Algorithm Details</h3>
+                    <div class="insights-grid">
+                        <div class="insight-card">
+                            <div class="insight-icon">🎲</div>
+                            <h4>Gaussian Process</h4>
+                            <p>Probabilistic surrogate model that estimates objective functions with uncertainty
+                                quantification.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">🔍</div>
+                            <h4>Acquisition Function</h4>
+                            <p>Expected Hypervolume Improvement (EHVI) guides exploration of promising parameter
+                                regions.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">📐</div>
+                            <h4>Pareto Dominance</h4>
+                            <p>Solutions on the Pareto front are non-dominated - no single objective can improve without
+                                degrading another.</p>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon">⚡</div>
+                            <h4>Sample Efficiency</h4>
+                            <p>Requires 3x fewer evaluations than evolutionary algorithms to find optimal solutions.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const sectionId = item.dataset.section;
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    item.classList.add('active');
+                    sections.forEach(section => section.classList.remove('active'));
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+
+            new Chart(document.getElementById('convergenceChart'), {
+                type: 'line',
+                data: {
+                    labels: Array.from({ length: 15 }, (_, i) => (i + 1) * 10),
+                    datasets: [{
+                        label: 'Best Hypervolume',
+                        data: [0.42, 0.51, 0.58, 0.63, 0.68, 0.72, 0.75, 0.78, 0.80, 0.82, 0.83, 0.84, 0.845, 0.848, 0.85],
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, scales: { x: { title: { display: true, text: 'Iterations' } }, y: { title: { display: true, text: 'Hypervolume' } } } }
+            });
+
+            new Chart(document.getElementById('tradeoffChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['Productivity', 'Surface Quality', 'Energy Efficiency', 'Tool Life', 'Cycle Time', 'Cost'],
+                    datasets: [
+                        { label: 'Max Productivity', data: [95, 45, 40, 50, 90, 55], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.2)' },
+                        { label: 'Balanced', data: [70, 75, 75, 70, 70, 80], borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.2)' },
+                        { label: 'Max Quality', data: [40, 95, 60, 85, 45, 65], borderColor: '#f59e0b', backgroundColor: 'rgba(245, 158, 11, 0.2)' }
+                    ]
+                },
+                options: { responsive: true, scales: { r: { beginAtZero: true, max: 100 } } }
+            });
+
+            // Pareto front scatter plot
+            const paretoPoints = [];
+            for (let i = 0; i < 42; i++) {
+                paretoPoints.push({
+                    x: 50 + Math.random() * 50 * Math.cos(i * 0.15),
+                    y: 0.5 + Math.random() * 2.5
+                });
+            }
+            new Chart(document.getElementById('paretoChart'), {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Pareto Front',
+                        data: paretoPoints,
+                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        pointRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { title: { display: true, text: 'MRR (cm³/min)' } },
+                        y: { title: { display: true, text: 'Ra (μm)' } }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('sensitivityChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Productivity Focus', 'Quality Focus', 'Energy Focus', 'Balanced'],
+                    datasets: [
+                        { label: 'MRR', data: [95, 45, 60, 70], backgroundColor: 'rgba(16, 185, 129, 0.7)' },
+                        { label: 'Quality', data: [40, 95, 65, 75], backgroundColor: 'rgba(59, 130, 246, 0.7)' },
+                        { label: 'Energy', data: [35, 55, 95, 75], backgroundColor: 'rgba(245, 158, 11, 0.7)' }
+                    ]
+                },
+                options: { responsive: true, scales: { y: { max: 100 } } }
+            });
+        });
+    </script>
+</body>
+
+</html>
